@@ -1,5 +1,14 @@
 class PostsController < ApplicationController
-  before_action :set_post, only: [:good, :bad, :destroy]
+  before_action :set_post, only: [:show, :good, :bad, :destroy]
+
+  def show
+    render json: @post.as_json.merge(image_url: (
+        if @post.image.attached?
+          Rails.application.routes.url_helpers.rails_blob_url(@post.image, only_path: true)
+        else
+          nil
+        end))
+  end
 
   # POST /posts/:id/good
   def good

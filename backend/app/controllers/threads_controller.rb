@@ -1,8 +1,10 @@
 class ThreadsController < ApplicationController
   # GET /api/threads
   def index
-    threads = Topic.order(updated_at: :desc)
-    render json: threads
+    threads = Topic.includes(:posts).order(updated_at: :desc)
+    render json: threads.map { |t|
+      t.as_json(methods: [:post_count])
+    }
   end
 
   # GET /api/threads/:id
@@ -15,7 +17,7 @@ class ThreadsController < ApplicationController
   def create
     thread = Topic.new(thread_params)
     if thread.save
-      render json: thread, status: :created
+      render json: thread.as_json, status: :created
     else
       render json: { errors: thread.errors.full_messages }, status: :unprocessable_entity
     end
@@ -24,6 +26,6 @@ class ThreadsController < ApplicationController
   private
 
   def thread_params
-    params.require(:thread).permit(:title, :description)
+    params.require(:thread).permit(:name, :description)
   end
 end

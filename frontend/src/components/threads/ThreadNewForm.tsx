@@ -1,26 +1,41 @@
 import axios from 'axios'
+import toCamel from 'camelcase-keys'
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 
 import { API_BASE_URL } from '@/config'
 
+import type { Thread } from '@/types'
+
 
 export default () => {
-  const [threadName, setThreadName] = useState ('')
+  const navigate = useNavigate ()
+
+  const [disabled, setDisabled] = useState (false)
   const [threadDescription, setThreadDescription] = useState ('')
+  const [threadName, setThreadName] = useState ('')
 
   const submit = async () => {
-    const formData = new FormData
-    formData.append ('title', threadName)
-    formData.append ('description', threadDescription)
+    if (!(threadName))
+      {
+	alert ('スレ名入れろよ．')
+	return
+      }
 
     try
     {
-      await axios.post (`${ API_BASE_URL }/threads`, formData)
+      setDisabled (true)
+      const res = await axios.post (`${ API_BASE_URL }/threads`, { thread:
+	  { name: threadName, description: threadDescription } })
+      const { id } = toCamel (res.data as any, { deep: true }) as Thread
+      navigate (`/threads/${ id }`)
     }
     catch
     {
-      ;
+      setDisabled (false)
     }
+    setThreadName ('')
+    setThreadDescription ('')
   }
 
   return (
@@ -44,6 +59,7 @@ export default () => {
 
 	{/* 作成 */}
 	<button type="button"
+		disabled={disabled}
 		onClick={submit}>
 	  スレッド作成
 	</button>

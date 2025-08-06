@@ -10,7 +10,14 @@ class ThreadPostsController < ApplicationController
             .select('posts.*, (good - bad) AS score')
             .order("#{ sort } #{ order }")
 
-    render json: posts
+    render json: posts.map { |post|
+      post.as_json.merge(image_url: (
+          if post.image.attached?
+            Rails.application.routes.url_helpers.rails_blob_url(post.image, only_path: true)
+          else
+            nil
+          end))
+    }
   end
 
   # POST /api/threads/:thread_id/posts

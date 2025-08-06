@@ -1,2 +1,2 @@
-export const API_BASE_URL = 'http://localhost:3003'
+export const API_BASE_URL = 'https://api.bbs.kekec.wiki'
 export const SITE_NAME = 'キケッツチャンネル お絵描き掲示板'

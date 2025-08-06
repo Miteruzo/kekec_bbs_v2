@@ -6,4 +6,8 @@ class Topic < ApplicationRecord
   scope :active, -> { where deleted_at: nil }
 
   validates :name, presence: true
+
+  def post_count
+    posts.count
+  end
 end
