@@ -1,6 +1,11 @@
 import cn from 'classnames'
-import { useEffect, useState } from 'react'
-import { BrowserRouter, Link, Routes, Route, Navigate } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { BrowserRouter,
+	 Link,
+	 Navigate,
+	 Route,
+	 Routes,
+	 useLocation } from 'react-router-dom'
 
 import bgmSrc from '@/assets/music.mp3'
 import ThreadListPage from '@/pages/threads/ThreadListPage'
@@ -18,13 +23,16 @@ const colours = ['bg-fuchsia-500 dark:bg-fuchsia-900',
 
 
 export default () => {
-  const [bgm] = useState (new Audio (bgmSrc))
+  const bgmRef = useRef<HTMLAudioElement | null> (null)
+
   const [colourIndex, setColourIndex] = useState (0)
   const [mute, setMute] = useState (false)
   const [playing, setPlaying] = useState (false)
 
   useEffect (() => {
-    bgm.loop = true
+    bgmRef.current = new Audio (bgmSrc)
+    bgmRef.current.loop = true
+    bgmRef.current.volume = 1
 
     const playBGM = async () => {
       if (playing)
@@ -32,9 +40,7 @@ export default () => {
 
       try
       {
-	await bgm.play ()
-	bgm.loop = true
-
+	await bgmRef.current.play ()
 	setPlaying (true)
       }
       catch
@@ -64,7 +70,7 @@ export default () => {
 	<div className={cn ('w-screen min-h-screen',
 			    colours[colourIndex],
 			    'transition-colors duration-[3s] ease-linear')}>
-	  <div className="mx-auto max-w-[960px]">
+	  <div className="mx-auto max-w-[960px] px-4">
 	    <header className="pt-6 mb-8">
 	      <h1 className="text-center">
 		<Link to="/"
@@ -80,7 +86,7 @@ export default () => {
 		{playing && (
 		    <a href="#" onClick={ev => {
 		      ev.preventDefault ()
-		      setMute (bgm.muted = !(mute))
+		      setMute (bgmRef.current.muted = !(mute))
 		    }}>
 		      {mute ? 'やっぱり BGM が恋しい人用' : 'BGM がうるさい人用'}
 		    </a>)}
@@ -88,6 +94,12 @@ export default () => {
 	    </header>
 	    <main className="mb-8">
 	      <Routes>
+		{() => {
+		  const { pathname } = useLocation ()
+		  useEffect (() => {
+		    scrollTo (0, 0)
+		  }, [pathname])
+	        }}
 		<Route path="/" element={<Navigate to="/threads" replace />} />
 		<Route path="/threads" element={<ThreadListPage />} />
 		<Route path="/threads/:id" element={<ThreadDetailPage />} />

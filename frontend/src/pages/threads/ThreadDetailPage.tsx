@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { FaThumbsDown, FaThumbsUp } from 'react-icons/fa'
 import { useParams } from 'react-router-dom'
 
+import ThreadCanvas from '@/components/threads/ThreadCanvas'
 import { API_BASE_URL } from '@/config'
 
 
@@ -12,8 +13,21 @@ export default () => {
 
   const [loading, setLoading] = useState (true)
   const [posts, setPosts] = useState<Post[]> ([])
+  const [thread, setThread] = useState<Thread | null> (null)
 
   useEffect (() => {
+    const fetchThread = async () => {
+      try
+      {
+	const res = await axios.get (`${ API_BASE_URL }/threads/${ id }`)
+	setThread (toCamel (res.data as any, { deep: true }) as Thread)
+      }
+      catch
+      {
+	setThread (null)
+      }
+    }
+
     const fetchPosts = async () => {
       setLoading (true)
       try
@@ -26,21 +40,29 @@ export default () => {
       }
       catch
       {
-	;
+	setPosts ([])
       }
       setLoading (false)
     }
 
-    setPosts ([])
+    fetchThread ()
     fetchPosts ()
   }, [])
 
+  useEffect (() => {
+    if (!(thread))
+      return
+    document.title = `${ thread.name } - キケッツチャンネル お絵描き掲示板`
+  }, [thread])
+
   return (
       <>
+	<ThreadCanvas />
 	{loading ? 'Loading...' : (
 	    posts.length > 0
 	    ? posts.map (post => (
-		<div className="bg-white dark:bg-gray-800 p-3 m-4
+		<div key={post.id}
+		     className="bg-white dark:bg-gray-800 p-3 m-4
 				border border-gray-400 rounded-xl
 				text-center">
 		  <div className="flex justify-between items-center px-2 py-1">
@@ -55,7 +77,7 @@ export default () => {
 			 try
 			 {
 			   await axios.post (`${ API_BASE_URL }/posts/${ post.id }/bad`)
-			   setPosts (prev => prev.map (p => (p.id == post.id
+			   setPosts (prev => prev.map (p => (p.id === post.id
 							     ? { ...p, bad: p.bad + 1 }
 							     : p)))
 			 }
@@ -83,7 +105,7 @@ export default () => {
 			 try
 			 {
 			   await axios.post (`${ API_BASE_URL }/posts/${ post.id }/good`)
-			   setPosts (prev => prev.map (p => (p.id == post.id
+			   setPosts (prev => prev.map (p => (p.id === post.id
 							     ? { ...p, good: p.good + 1 }
 							     : p)))
 			 }
@@ -95,7 +117,7 @@ export default () => {
 		      {post.good} <FaThumbsUp className="inline" />
 		    </a>
 		  </div>
-		  <div className="bg-white inline-block">
+		  <div className="bg-white inline-block border border-black dark:border-white">
 		    <img src={`${ API_BASE_URL }${ post.imageUrl }`} />
 		  </div>
 		</div>))

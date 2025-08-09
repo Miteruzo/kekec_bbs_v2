@@ -41,6 +41,7 @@ export default () => {
   }
 
   useEffect (() => {
+    document.title = 'キケッツチャンネル お絵描き掲示板'
     fetchThreads ()
   }, [])
 
@@ -66,7 +67,8 @@ export default () => {
 	  {loading ? 'Loading...' : (
 	      threads.length > 0
 	      ? threads.map (thread => (
-		  <div className="bg-white dark:bg-gray-800 p-3 m-4
+		  <div key={thread.id}
+		       className="bg-white dark:bg-gray-800 p-3 m-4
 				  border border-gray-400 rounded-xl">
 		    <div>
 		      <Link to={`/threads/${ thread.id }`}>
@@ -76,7 +78,7 @@ export default () => {
 			{thread.description?.replaceAll ('\r\n', '\n')
 					    .replaceAll ('\r', '\n')
 					    .split ('\n')
-					    .map (l => <p>{l}</p>)}
+					    .map ((l, i) => <p key={i}>{l}</p>)}
 		      </div>
 		    </div>
 		    <div className="grid grid-cols-3 justify-between text-sm
