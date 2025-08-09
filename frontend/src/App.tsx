@@ -78,6 +78,7 @@ export default () => {
 
   return (
       <BrowserRouter>
+	<ScrollToTop />
 	<div className={cn ('w-screen min-h-screen',
 			    colours[colourIndex],
 			    'transition-colors duration-[3s] ease-linear')}>
@@ -105,7 +106,6 @@ export default () => {
 	    </header>
 	    <main className="mb-8">
 	      <Routes>
-		<ScrollToTop />
 		<Route path="/" element={<Navigate to="/threads" replace />} />
 		<Route path="/threads" element={<ThreadListPage />} />
 		<Route path="/threads/:id" element={<ThreadDetailPage />} />
