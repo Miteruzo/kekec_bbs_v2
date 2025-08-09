@@ -22,6 +22,17 @@ const colours = ['bg-fuchsia-500 dark:bg-fuchsia-900',
 		 'bg-yellow-500 dark:bg-yellow-900'] as const
 
 
+const ScrollToTop = () => {
+  const { pathname } = useLocation ()
+
+  useEffect (() => {
+    scrollTo (0, 0)
+  }, [pathname])
+
+  return null
+}
+
+
 export default () => {
   const bgmRef = useRef<HTMLAudioElement | null> (null)
 
@@ -35,7 +46,7 @@ export default () => {
     bgmRef.current.volume = 1
 
     const playBGM = async () => {
-      if (playing)
+      if (playing || !(bgmRef.current))
 	return
 
       try
@@ -54,7 +65,7 @@ export default () => {
     document.addEventListener ('touchstart', playBGM)
 
     const changeColour = () => {
-      setColourIndex (idx => Math.floor (Math.random () * colours.length))
+      setColourIndex (Math.floor (Math.random () * colours.length))
     }
     changeColour ()
     const colouringInterval = setInterval (changeColour, 3000)
@@ -86,7 +97,7 @@ export default () => {
 		{playing && (
 		    <a href="#" onClick={ev => {
 		      ev.preventDefault ()
-		      setMute (bgmRef.current.muted = !(mute))
+		      bgmRef.current && setMute (bgmRef.current.muted = !(mute))
 		    }}>
 		      {mute ? 'やっぱり BGM が恋しい人用' : 'BGM がうるさい人用'}
 		    </a>)}
@@ -94,12 +105,7 @@ export default () => {
 	    </header>
 	    <main className="mb-8">
 	      <Routes>
-		{() => {
-		  const { pathname } = useLocation ()
-		  useEffect (() => {
-		    scrollTo (0, 0)
-		  }, [pathname])
-	        }}
+		<ScrollToTop />
 		<Route path="/" element={<Navigate to="/threads" replace />} />
 		<Route path="/threads" element={<ThreadListPage />} />
 		<Route path="/threads/:id" element={<ThreadDetailPage />} />

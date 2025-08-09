@@ -7,6 +7,8 @@ import { useParams } from 'react-router-dom'
 import ThreadCanvas from '@/components/threads/ThreadCanvas'
 import { API_BASE_URL } from '@/config'
 
+import type { Post, Thread } from '@/types'
+
 
 export default () => {
   const { id } = useParams ()
