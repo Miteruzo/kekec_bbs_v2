@@ -1,9 +1,14 @@
+import cn from 'classnames'
+import Konva from 'konva'
 import { nanoid } from 'nanoid'
-import { useEffect, useRef, useState } from 'react'
+import { forwardRef,
+	 useEffect,
+	 useImperativeHandle,
+	 useRef,
+	 useState } from 'react'
 import { FaRedo, FaUndo } from 'react-icons/fa'
 import { Layer, Line, Rect, Stage, Image } from 'react-konva'
 
-import type Konva from 'konva'
 import type { ChangeEventHandler } from 'react'
 
 type ImageItem = { src: string }
@@ -113,7 +118,16 @@ const isLayer = (obj: unknown): obj is Layer => (
     && Array.isArray ((obj as Layer).future))
 
 
-export default () => {
+export type ThreadCanvasHandle = {
+    exportAll:  () => Promise<{ dataURL:  string
+			        width:    number
+			        height:   number }>
+    clear:      () => void }
+
+type Props = { visible: boolean }
+
+
+export default forwardRef<ThreadCanvasHandle, Props> (({ visible }, ref) => {
   const drawingRef = useRef (false)
   const fileInputRef = useRef<HTMLInputElement> (null)
   const layersRef = useRef<Record<string, Konva.Layer>> ({ })
@@ -321,6 +335,69 @@ export default () => {
     setStageHeight (480)
   }
 
+  const exportAllLayers = async (): Promise<string> => {
+    const container = document.createElement ('div')
+    const stage = new Konva.Stage ({
+	container,
+	width:      stageWidth,
+	height:     stageHeight })
+
+    const bgLayer = new Konva.Layer
+    bgLayer.add (new Konva.Rect ({
+	x:          0,
+	y:          0,
+	width:      stageWidth,
+	height:     stageHeight,
+	fill:       'white',
+	listening:  false }))
+    stage.add (bgLayer)
+
+    layers.forEach (layer => {
+      const kLayer = new Konva.Layer
+
+      const baseImg = images[layer.id]
+      if (baseImg)
+	{
+	  kLayer.add (new Konva.Image ({
+	      image:      baseImg,
+	      x:          0,
+	      y:          0,
+	      scaleX:     stageWidth / baseImg.width,
+	      scaleY:     stageHeight / baseImg.height,
+	      listening:  false }))
+	}
+
+      layer.lines.forEach (line => {
+	if (line.mode === Mode.Paint)
+	  {
+	    const img = images[line.imageSrc]
+	    img && kLayer.add (new Konva.Image ({
+		image:      img,
+		x:          0,
+		y:          0,
+		listening:  false }))
+	  }
+	else
+	  {
+	    kLayer.add (new Konva.Line ({
+		points:                   line.points,
+		stroke:                   line.mode === Mode.Rubber ? 'black' : line.stroke,
+		strokeWidth:              line.strokeWidth,
+		tension:                  .5,
+		lineCap:                  'round',
+		globalCompositeOperation: line.mode === Mode.Rubber ? 'destination-out' : 'source-over',
+		listening:                false }))
+	  }
+      })
+
+      stage.add (kLayer)
+    })
+
+    const dataURL = stage.toDataURL ({ mimeType: 'image/png', pixelRatio: 1 })
+    stage.destroy ()
+    return dataURL
+  }
+
   useEffect (() => {
     try
     {
@@ -374,8 +451,14 @@ export default () => {
     })
   }, [layers])
 
+  useImperativeHandle (ref, () => ({
+      exportAll:  async () => ({ dataURL: await exportAllLayers (),
+				 width:   stageWidth,
+				 height:  stageHeight }),
+      clear:	  clearCanvas }))
+
   return (
-      <div>
+      <div className={cn (!(visible) && 'hidden')}>
 	<div>
 	  <div>
 	    <button onClick={() => {
@@ -544,7 +627,7 @@ export default () => {
 	  </label>
 	</div>
 
-	<div className="w-full flex items-center justify-center mb-16">
+	<div className="w-full flex items-center justify-center">
 	  <div className="border border-black dark:border-white">
 	    <Stage className="touch-none"
 		   ref={node => {
@@ -609,4 +692,4 @@ export default () => {
 	  </div>
 	</div>
       </div>)
-}
+})
