@@ -104,7 +104,7 @@ export default () => {
     nameRaw && setName (nameRaw)
 
     const passRaw = localStorage.getItem ('password')
-    passRaw && setName (passRaw)
+    passRaw && setPassword (passRaw)
 
     const fetchThread = async () => {
       try
