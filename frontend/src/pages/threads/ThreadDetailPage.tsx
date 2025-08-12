@@ -146,6 +146,21 @@ export default () => {
 
   return (
       <>
+	<div className="bg-white dark:bg-gray-800 p-3 m-4
+			border border-gray-400 rounded-xl
+			mb-8">
+	  <div className="px-2 py-1 text-bold">
+	    {thread?.name}
+	  </div>
+	  {thread?.description && (
+	      <div className="px-4 my-2">
+		{thread.description.replaceAll ('\r\n', '\n')
+				   .replaceAll ('\r', '\n')
+				   .split ('\n')
+				   .map ((l, i) => <p key={i}>{l}</p>)}
+	      </div>)}
+	</div>
+
 	<div className="mb-16">
 	  <div>
 	    <label>名前：</label>
